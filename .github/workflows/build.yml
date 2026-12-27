@@ -58,6 +58,10 @@ jobs:
         run: unzip -oq GyanSagar-v1.3-pdf-reader-fix.zip -d .
       - name: Apply full-width landscape and live pinch zoom fix
         run: cp ReaderScreen-landscape-zoom-fix.kt GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/ReaderScreen.kt
+      - name: Apply refreshed library UI
+        run: |
+          base64 -d GyanSagar-v1.4-library-ui-patch.b64 > GyanSagar-v1.4-library-ui-patch.zip
+          unzip -oq GyanSagar-v1.4-library-ui-patch.zip -d .
       - name: Build debug APK
         working-directory: GyanSagar
         run: gradle assembleDebug
