@@ -261,6 +261,8 @@ jobs:
         run: python3 scripts/apply-launcher-icon.py
       - name: Add separate PDF EPUB and TXT folders to home
         run: python3 scripts/apply-format-folders.py
+      - name: Apply premium blue and gold home design
+        run: python3 scripts/apply-premium-home-design.py
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
