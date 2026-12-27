@@ -52,6 +52,8 @@ jobs:
         with:
           name: gyan-sagar-source-review
           path: gyan-sagar-source.zip
+      - name: Apply unified UI and PDF reader update
+        run: unzip -oq GyanSagar-v1.2-ui-reader-patch.zip -d .
       - name: Build debug APK
         working-directory: GyanSagar
         run: gradle assembleDebug
