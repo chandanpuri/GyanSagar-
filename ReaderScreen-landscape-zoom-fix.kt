@@ -1,5 +1,6 @@
 package com.gyansagar.library.ui.screens
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
@@ -53,6 +54,33 @@ fun ReaderScreen(bookId: String, vm: LibraryViewModel, onBack: () -> Unit) {
     val liveScale by rememberUpdatedState(scale)
     val liveOffset by rememberUpdatedState(offset)
     val isPdf = currentBook.fileFormat.equals("PDF", true)
+
+    // PDFs are delegated to the phone's installed PDF viewer. The viewer owns
+    // rotation, full-screen display, pinch zoom and page navigation.
+    LaunchedEffect(currentBook.id, isPdf) {
+        if (isPdf) {
+            runCatching {
+                val pdfUri = Uri.parse(currentBook.fileUri)
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(pdfUri, "application/pdf")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val resolver = context.packageManager.resolveActivity(viewIntent, 0)
+                if (resolver != null) {
+                    context.startActivity(Intent.createChooser(viewIntent, "Open PDF with"))
+                    onBack()
+                } else {
+                    error("No PDF reader app is installed on this phone.")
+                }
+            }.onFailure {
+                android.widget.Toast.makeText(
+                    context,
+                    it.localizedMessage ?: "Could not open the phone PDF reader.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
     val bgColor = when (themeMode) { "SEPIA" -> SepiaBg; "DARK" -> NavyDeep; else -> Color.White }
     val textColor = when (themeMode) { "SEPIA" -> SepiaText; "DARK" -> Color.White; else -> Color.Black }
     val isRtl = currentBook.languageCode in setOf("ur", "ar", "fa", "sd")
