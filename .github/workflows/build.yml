@@ -179,12 +179,12 @@ jobs:
           ]
           for item in imports:
               if item not in s:
-                  s = s.replace("import android.os.Bundle", "import android.os.Bundle\\n" + item, 1)
+                  s = s.replace("import android.os.Bundle", "import android.os.Bundle\n" + item, 1)
           anchor = "                val currentRoute = backStack?.destination?.route"
           if anchor not in s:
               raise SystemExit("MainActivity route declaration not found")
           if "val isLandscape = LocalConfiguration.current.orientation" not in s:
-              s = s.replace(anchor, anchor + "\\n                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE", 1)
+              s = s.replace(anchor, anchor + "\n                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE", 1)
           effect_anchor = "                val showBottomBar = currentRoute in setOf(\"home\", \"library\", \"settings\")"
           effect = """                DisposableEffect(isLandscape) {
                     val controller = WindowInsetsControllerCompat(window, window.decorView)
@@ -200,7 +200,7 @@ jobs:
           if effect_anchor not in s:
               raise SystemExit("Bottom bar visibility declaration not found")
           if "DisposableEffect(isLandscape)" not in s:
-              s = s.replace(effect_anchor, effect_anchor + "\\n" + effect, 1)
+              s = s.replace(effect_anchor, effect_anchor + "\n" + effect, 1)
           start = s.find("                    bottomBar = {")
           end = s.find("                ) { innerPadding ->", start)
           if start < 0 or end < 0:
