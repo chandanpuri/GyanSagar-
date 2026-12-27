@@ -13,6 +13,32 @@ jobs:
         run: unzip -q GyanSagar-v1.0.zip -d .
       - name: Apply storage scanning source update
         run: unzip -oq GyanSagar-v1.1-patch.zip -d .
+      - name: Add visible storage scan button
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/HomeScreen.kt")
+          s = p.read_text()
+          needle = "            item {\n                Card(\n"
+          insert = """            item {
+                OutlinedButton(
+                    onClick = onScanStorageClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.FolderOpen, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Scan Storage")
+                }
+            }
+
+            item {
+                Card(
+          """
+          if "Text(\"Scan Storage\")" not in s:
+              if needle not in s:
+                  raise SystemExit("Could not locate HomeScreen insertion point")
+              p.write_text(s.replace(needle, insert, 1))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
