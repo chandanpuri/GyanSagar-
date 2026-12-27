@@ -263,6 +263,8 @@ jobs:
         run: python3 scripts/apply-format-folders.py
       - name: Apply premium blue and gold home design
         run: python3 scripts/apply-premium-home-design.py
+      - name: Apply three selectable app themes
+        run: python3 scripts/apply-app-themes.py
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
