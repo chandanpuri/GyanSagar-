@@ -90,3 +90,40 @@ picker_text = picker.read_text().replace(
 picker.write_text(picker_text)
 
 print('EPUB support patch applied')
+
+# Give text-only books a designed title cover instead of a missing-cover icon.
+cover = root/'app/src/main/java/com/gyansagar/library/ui/screens/BookCoverImage.kt'
+cs = cover.read_text()
+if 'title: String = "Untitled Book"' not in cs:
+    cs = cs.replace('    fileFormat: String,\n    modifier: Modifier = Modifier,', '    fileFormat: String,\n    title: String = "Untitled Book",\n    modifier: Modifier = Modifier,', 1)
+if 'Text(title' not in cs:
+    cs = cs.replace('import androidx.compose.material3.MaterialTheme', 'import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.text.style.TextAlign', 1)
+    old = '''            Icon(
+                imageVector = Icons.Default.MenuBook,
+                contentDescription = "Book cover unavailable",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(if (large) 72.dp else 32.dp)
+            )'''
+    new = '''            Column(
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer).padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Default.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(if (large) 64.dp else 30.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(title, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge, maxLines = 4)
+                Spacer(Modifier.height(8.dp))
+                Text(fileFormat, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+            }'''
+    if old not in cs: raise SystemExit('Cover fallback block not found')
+    cs = cs.replace(old, new, 1)
+    cover.write_text(cs)
+for rel, old, new in [
+('app/src/main/java/com/gyansagar/library/ui/screens/HomeScreen.kt', 'fileFormat = book.fileFormat,', 'fileFormat = book.fileFormat,\n                                title = book.title,'),
+('app/src/main/java/com/gyansagar/library/ui/screens/LibraryScreen.kt', 'fileFormat = book.fileFormat,', 'fileFormat = book.fileFormat,\n        title = book.title,'),
+('app/src/main/java/com/gyansagar/library/ui/screens/BookDetailScreen.kt', 'fileFormat = currentBook.fileFormat,', 'fileFormat = currentBook.fileFormat,\n                title = currentBook.title,')]:
+    p = root/rel; s = p.read_text()
+    if new not in s:
+        if old not in s: raise SystemExit(f'Could not add title to cover: {rel}')
+        p.write_text(s.replace(old, new, 1))
+print('Designed title-based fallback covers applied.')
