@@ -259,6 +259,8 @@ jobs:
         run: python3 scripts/apply-epub-support.py
       - name: Apply blue and gold Gyan Sagar launcher icon
         run: python3 scripts/apply-launcher-icon.py
+      - name: Add separate PDF EPUB and TXT folders to home
+        run: python3 scripts/apply-format-folders.py
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
