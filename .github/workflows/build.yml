@@ -9,8 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project
+      - name: Extract base Android project
         run: unzip -q GyanSagar-v1.0.zip -d .
+      - name: Apply storage scanning source update
+        run: unzip -oq GyanSagar-v1.1-patch.zip -d .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
