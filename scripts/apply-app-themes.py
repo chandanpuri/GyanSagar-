@@ -87,7 +87,10 @@ import com.gyansagar.library.ui.viewmodel.LibraryViewModel
 """)
 p=root/"MainActivity.kt"; s=p.read_text()
 s=s.replace("import com.gyansagar.library.ui.theme.GyanSagarTheme\n","import com.gyansagar.library.ui.theme.GyanSagarTheme\nimport com.gyansagar.library.ui.theme.GyanThemes\n")
-s=s.replace("            val darkTheme by vm.darkTheme.collectAsState()\n            val snackbarHostState","            val themePrefs = remember { getSharedPreferences(\\"appearance\\", MODE_PRIVATE) }\n            var selectedTheme by remember { mutableStateOf(themePrefs.getString(\\"theme\\", GyanThemes.ROYAL) ?: GyanThemes.ROYAL) }\n            val snackbarHostState")
+s=s.replace('''            val darkTheme by vm.darkTheme.collectAsState()
+            val snackbarHostState''','''            val themePrefs = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
+            var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", GyanThemes.ROYAL) ?: GyanThemes.ROYAL) }
+            val snackbarHostState''')
 s=s.replace("GyanSagarTheme(darkTheme = darkTheme) {","GyanSagarTheme(themeStyle = selectedTheme) {")
 s=s.replace("containerColor = Color(0xFF061B55),\n                      contentColor = Color(0xFFFFD95A)","containerColor = MaterialTheme.colorScheme.primary,\n                      contentColor = MaterialTheme.colorScheme.secondary")
 s=s.replace("selectedIconColor = Color(0xFF061B55),\n                              selectedTextColor = Color(0xFFFFD95A),\n                              indicatorColor = Color(0xFFFFD95A),\n                              unselectedIconColor = Color.White,\n                              unselectedTextColor = Color.White","selectedIconColor = MaterialTheme.colorScheme.primary,\n                              selectedTextColor = MaterialTheme.colorScheme.secondary,\n                              indicatorColor = MaterialTheme.colorScheme.secondary,\n                              unselectedIconColor = MaterialTheme.colorScheme.onPrimary,\n                              unselectedTextColor = MaterialTheme.colorScheme.onPrimary")
