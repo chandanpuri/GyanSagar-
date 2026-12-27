@@ -238,6 +238,8 @@ jobs:
           s = s[:start] + bottom + s[end:]
           p.write_text(s)
           PY
+      - name: Apply EPUB import, cover and reader support
+        run: python3 scripts/apply-epub-support.py
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
