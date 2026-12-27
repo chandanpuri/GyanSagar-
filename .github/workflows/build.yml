@@ -167,57 +167,62 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("GyanSagar/app/src/main/java/com/gyansagar/library/MainActivity.kt")
           s = p.read_text()
-          for imp in [
-              "import android.content.res.Configuration",
-              "import androidx.compose.ui.platform.LocalConfiguration",
-              "import androidx.compose.ui.unit.dp",
-              "import androidx.compose.foundation.layout.height",
-              "import androidx.compose.ui.graphics.Color",
-              "import androidx.core.view.WindowCompat",
-              "import androidx.core.view.WindowInsetsCompat",
-              "import androidx.core.view.WindowInsetsControllerCompat"
-          ]:
-              if imp not in s:
-                  s = s.replace("import android.os.Bundle\\n", "import android.os.Bundle\\n" + imp + "\\n", 1)
-          anchor = "                val currentRoute = backStack?.destination?.route"
-          if "val isLandscape = LocalConfiguration.current.orientation" not in s:
-              s = s.replace(anchor, anchor + "\\n                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE", 1)
-          pattern = r"NavigationBar\\s*\\{.*?\\n\\s*\\}\\n\\s*}"
-          match = re.search(pattern, s, re.S)
-          if not match:
-              raise SystemExit("Could not locate actual NavigationBar composable")
-          newbar = """NavigationBar(
-                                  modifier = Modifier.height(if (isLandscape) 48.dp else 80.dp),
-                                  windowInsets = if (isLandscape) WindowInsets(0, 0, 0, 0) else NavigationBarDefaults.windowInsets
-                              ) {
-                                  NavigationBarItem(
-                                      selected = currentRoute == "home",
-                                      onClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
-                                      icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                                      label = { if (!isLandscape) Text("Home") },
-                                      alwaysShowLabel = !isLandscape
-                                  )
-                                  NavigationBarItem(
-                                      selected = currentRoute == "library",
-                                      onClick = { navController.navigate("library") { popUpTo("home") } },
-                                      icon = { Icon(Icons.Default.LocalLibrary, contentDescription = null) },
-                                      label = { if (!isLandscape) Text("Library") },
-                                      alwaysShowLabel = !isLandscape
-                                  )
-                                  NavigationBarItem(
-                                      selected = currentRoute == "settings",
-                                      onClick = { navController.navigate("settings") { popUpTo("home") } },
-                                      icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                      label = { if (!isLandscape) Text("Settings") },
-                                      alwaysShowLabel = !isLandscape
-                                  )
-                              }
-                          }
-                      }"""
-          s = s[:match.start()] + newbar + s[match.end():]
+          s = s.replace("import android.os.Bundle", "import android.os.Bundle\\nimport android.content.res.Configuration\\nimport androidx.compose.ui.platform.LocalConfiguration\\nimport androidx.compose.ui.unit.dp\\nimport androidx.compose.foundation.layout.height\\nimport androidx.compose.foundation.layout.WindowInsets\\nimport androidx.compose.material3.NavigationBarDefaults", 1)
+          anchor = '                val currentRoute = backStack?.destination?.route'
+          if anchor not in s:
+              raise SystemExit("MainActivity route declaration not found")
+          s = s.replace(anchor, anchor + '\\n                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE', 1)
+          old = '''                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = currentRoute == "home",
+                                    onClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                                    label = { Text("Home") }
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "library",
+                                    onClick = { navController.navigate("library") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.LocalLibrary, contentDescription = null) },
+                                    label = { Text("Library") }
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "settings",
+                                    onClick = { navController.navigate("settings") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { Text("Settings") }
+                                )
+                            }'''
+          new = '''                            NavigationBar(
+                                modifier = Modifier.height(if (isLandscape) 48.dp else 80.dp),
+                                windowInsets = if (isLandscape) WindowInsets(0, 0, 0, 0) else NavigationBarDefaults.windowInsets
+                            ) {
+                                NavigationBarItem(
+                                    selected = currentRoute == "home",
+                                    onClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                                    label = { if (!isLandscape) Text("Home") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "library",
+                                    onClick = { navController.navigate("library") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.LocalLibrary, contentDescription = null) },
+                                    label = { if (!isLandscape) Text("Library") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "settings",
+                                    onClick = { navController.navigate("settings") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { if (!isLandscape) Text("Settings") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                            }'''
+          if old not in s:
+              raise SystemExit("Exact NavigationBar source block not found")
+          s = s.replace(old, new, 1)
           p.write_text(s)
           PY
       - name: Package final source for review
