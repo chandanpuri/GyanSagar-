@@ -81,4 +81,9 @@ for rel,old,new in [
 ('app/src/main/java/com/gyansagar/library/ui/screens/LibraryScreen.kt','PDF or text','PDF, text or EPUB'),
 ('app/src/main/java/com/gyansagar/library/ui/viewmodel/LibraryViewModel.kt','PDF and TXT documents','PDF, TXT and EPUB documents')]:
     p=root/rel; p.write_text(p.read_text().replace(old,new))
+
+patch('app/src/main/java/com/gyansagar/library/MainActivity.kt',
+      'arrayOf("application/pdf", "text/plain")',
+      'arrayOf("application/pdf", "text/plain", "application/epub+zip")', 'EPUB document picker')
+
 print('EPUB support patch applied')
