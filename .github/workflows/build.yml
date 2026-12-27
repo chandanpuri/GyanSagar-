@@ -131,6 +131,38 @@ jobs:
           )
           p.write_text(s)
           PY
+      - name: Improve adaptive landscape library layout
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/LibraryScreen.kt")
+          s = p.read_text()
+          if "import android.content.res.Configuration" not in s:
+              s = s.replace("package com.gyansagar.library.ui.screens\n", "package com.gyansagar.library.ui.screens\n\nimport android.content.res.Configuration\n", 1)
+          if "import androidx.compose.ui.platform.LocalConfiguration" not in s:
+              s = s.replace("import androidx.compose.ui.text.style.TextOverflow\n", "import androidx.compose.ui.text.style.TextOverflow\nimport androidx.compose.ui.platform.LocalConfiguration\n", 1)
+          marker = "    var gridMode by remember { mutableStateOf(true) }\n"
+          if marker not in s:
+              raise SystemExit("Library state insertion point not found")
+          if "val isLandscape = configuration.orientation" not in s:
+              s = s.replace(marker, marker + "    val configuration = LocalConfiguration.current\n    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE\n", 1)
+          s = s.replace(
+              "        floatingActionButton = {\n            ExtendedFloatingActionButton(onClick = onImportClick, icon = { Icon(Icons.Default.Add, null) }, text = { Text(\"Add book\") })\n        }\n",
+              "",
+              1
+          )
+          s = s.replace(
+              "columns = if (gridMode) GridCells.Fixed(2) else GridCells.Fixed(1),",
+              "columns = if (gridMode) GridCells.Adaptive(minSize = if (isLandscape) 190.dp else 156.dp) else GridCells.Fixed(1),",
+              1
+          )
+          s = s.replace(
+              "contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),",
+              "contentPadding = PaddingValues(start = if (isLandscape) 20.dp else 16.dp, end = if (isLandscape) 20.dp else 16.dp, top = 8.dp, bottom = 24.dp),",
+              1
+          )
+          p.write_text(s)
+          PY
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
