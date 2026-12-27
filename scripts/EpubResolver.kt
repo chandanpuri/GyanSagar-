@@ -56,7 +56,7 @@ object EpubResolver {
             ?: opf.nameWithoutExtension
         val manifest = packageDoc.select("manifest > item").associateBy { it.attr("id") }
         val coverId = packageDoc.select("metadata > meta[name=cover]").firstOrNull()?.attr("content")
-        val coverItem = manifest[coverId] ?: manifest.values.firstOrNull {
+        val coverItem = coverId?.let { manifest[it] } ?:  manifest.values.firstOrNull {
             it.attr("properties").split(Regex("\\\\s+")).contains("cover-image")
         }
         val opfDir = opf.parentFile
