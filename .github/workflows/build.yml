@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract Android project
+        run: unzip -q GyanSagar-v1.0.zip -d .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
