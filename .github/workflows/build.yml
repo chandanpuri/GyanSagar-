@@ -62,6 +62,10 @@ jobs:
         run: |
           base64 -d GyanSagar-v1.4-library-ui-patch.b64 > GyanSagar-v1.4-library-ui-patch.zip
           unzip -oq GyanSagar-v1.4-library-ui-patch.zip -d .
+      - name: Apply book detail full-size cover layout
+        run: |
+          base64 -d GyanSagar-v1.5-book-detail-cover-patch.b64 > GyanSagar-v1.5-book-detail-cover-patch.zip
+          unzip -oq GyanSagar-v1.5-book-detail-cover-patch.zip -d .
       - name: Build debug APK
         working-directory: GyanSagar
         run: gradle assembleDebug
