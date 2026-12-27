@@ -46,12 +46,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Package extracted source for review
-        run: zip -qr gyan-sagar-source.zip GyanSagar
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gyan-sagar-source-review
-          path: gyan-sagar-source.zip
       - name: Apply unified UI and PDF reader update
         run: unzip -oq GyanSagar-v1.2-ui-reader-patch.zip -d .
       - name: Apply PDF rotation and pinch zoom fix
@@ -66,6 +60,17 @@ jobs:
         run: |
           base64 -d GyanSagar-v1.5-book-detail-cover-patch.b64 > GyanSagar-v1.5-book-detail-cover-patch.zip
           unzip -oq GyanSagar-v1.5-book-detail-cover-patch.zip -d .
+      - name: Integrate genuine PDF cover previews
+        run: |
+          mkdir -p GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens
+          cp GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/BookCoverImage.kt GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/BookCoverImage.kt 2>/dev/null || true
+          python3 scripts/integrate-original-covers.py
+      - name: Package final source for review
+        run: zip -qr gyan-sagar-source.zip GyanSagar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gyan-sagar-source-review
+          path: gyan-sagar-source.zip
       - name: Build debug APK
         working-directory: GyanSagar
         run: gradle assembleDebug
