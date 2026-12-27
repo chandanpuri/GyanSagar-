@@ -238,6 +238,21 @@ jobs:
           s = s[:start] + bottom + s[end:]
           p.write_text(s)
           PY
+      - name: Fix portrait bottom navigation bar clipping
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("GyanSagar/app/src/main/java/com/gyansagar/library/MainActivity.kt")
+          s = p.read_text()
+          old = "modifier = Modifier.height(if (isLandscape) 48.dp else 80.dp)"
+          new = "modifier = if (isLandscape) Modifier.height(48.dp) else Modifier"
+          if new not in s:
+              if old not in s:
+                  raise SystemExit("Could not find bottom navigation height override")
+              s = s.replace(old, new, 1)
+              p.write_text(s)
+          print("Portrait NavigationBar now uses its default height and system insets; landscape remains compact.")
+          PY
       - name: Apply EPUB import, cover and reader support
         run: python3 scripts/apply-epub-support.py
       - name: Package final source for review
