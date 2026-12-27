@@ -13,6 +13,8 @@ jobs:
         run: unzip -q GyanSagar-v1.0.zip -d .
       - name: Apply storage scanning source update
         run: unzip -oq GyanSagar-v1.1-patch.zip -d .
+      - name: Enable automatic PDF EPUB and TXT storage discovery
+        run: python3 scripts/apply-auto-storage-scan.py
       - name: Add visible storage scan button
         run: |
           python3 - <<'PY'
@@ -255,6 +257,8 @@ jobs:
           PY
       - name: Apply EPUB import, cover and reader support
         run: python3 scripts/apply-epub-support.py
+      - name: Apply blue and gold Gyan Sagar launcher icon
+        run: python3 scripts/apply-launcher-icon.py
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
