@@ -163,6 +163,123 @@ jobs:
           )
           p.write_text(s)
           PY
+      - name: Fix landscape screen density and navigation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          main = Path("GyanSagar/app/src/main/java/com/gyansagar/library/MainActivity.kt")
+          s = main.read_text()
+          imports = [
+              "import android.content.res.Configuration",
+              "import androidx.compose.ui.platform.LocalConfiguration",
+              "import androidx.compose.ui.unit.dp",
+              "import androidx.compose.ui.graphics.Color",
+              "import androidx.core.view.WindowCompat",
+              "import androidx.core.view.WindowInsetsCompat",
+              "import androidx.core.view.WindowInsetsControllerCompat",
+              "import androidx.compose.runtime.DisposableEffect"
+          ]
+          for imp in imports:
+              if imp not in s:
+                  s = s.replace("import android.os.Bundle\n", "import android.os.Bundle\n" + imp + "\n", 1)
+          anchor = "                val currentRoute = backStack?.destination?.route\n"
+          block = """                val currentRoute = backStack?.destination?.route
+                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+                DisposableEffect(isLandscape) {
+                    val bars = WindowInsetsControllerCompat(window, window.decorView)
+                    if (isLandscape) {
+                        bars.hide(WindowInsetsCompat.Type.navigationBars())
+                        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    } else {
+                        bars.show(WindowInsetsCompat.Type.navigationBars())
+                    }
+                    onDispose {
+                        bars.show(WindowInsetsCompat.Type.navigationBars())
+                    }
+                }
+          """
+          if anchor not in s:
+              raise SystemExit("MainActivity route anchor missing")
+          if "val isLandscape = LocalConfiguration.current.orientation" not in s:
+              s = s.replace(anchor, block, 1)
+          old = """                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = currentRoute == "home",
+                                    onClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                                    label = { Text("Home") }
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "library",
+                                    onClick = { navController.navigate("library") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.LocalLibrary, contentDescription = null) },
+                                    label = { Text("Library") }
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "settings",
+                                    onClick = { navController.navigate("settings") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { Text("Settings") }
+                                )
+                            }
+          """
+          new = """                            NavigationBar(
+                                modifier = Modifier.height(if (isLandscape) 52.dp else 80.dp),
+                                windowInsets = if (isLandscape) WindowInsets(0, 0, 0, 0) else NavigationBarDefaults.windowInsets
+                            ) {
+                                NavigationBarItem(
+                                    selected = currentRoute == "home",
+                                    onClick = { navController.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                    icon = { Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(if (isLandscape) 20.dp else 24.dp)) },
+                                    label = { if (!isLandscape) Text("Home") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "library",
+                                    onClick = { navController.navigate("library") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.LocalLibrary, contentDescription = null, modifier = Modifier.size(if (isLandscape) 20.dp else 24.dp)) },
+                                    label = { if (!isLandscape) Text("Library") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                                NavigationBarItem(
+                                    selected = currentRoute == "settings",
+                                    onClick = { navController.navigate("settings") { popUpTo("home") } },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(if (isLandscape) 20.dp else 24.dp)) },
+                                    label = { if (!isLandscape) Text("Settings") },
+                                    alwaysShowLabel = !isLandscape
+                                )
+                            }
+          """
+          if old not in s:
+              raise SystemExit("NavigationBar block not found")
+          s = s.replace(old, new, 1)
+          main.write_text(s)
+
+          lib = Path("GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/LibraryScreen.kt")
+          s = lib.read_text()
+          s = s.replace(
+              "modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),",
+              "modifier = Modifier.fillMaxWidth().height(if (isLandscape) 48.dp else 56.dp).padding(horizontal = if (isLandscape) 12.dp else 16.dp, vertical = if (isLandscape) 2.dp else 8.dp),",
+              1
+          )
+          s = s.replace(
+              "columns = if (gridMode) GridCells.Adaptive(minSize = if (isLandscape) 190.dp else 156.dp) else GridCells.Fixed(1),",
+              "columns = if (gridMode) GridCells.Adaptive(minSize = if (isLandscape) 138.dp else 156.dp) else GridCells.Fixed(1),",
+              1
+          )
+          s = s.replace(
+              "contentPadding = PaddingValues(start = if (isLandscape) 20.dp else 16.dp, end = if (isLandscape) 20.dp else 16.dp, top = 8.dp, bottom = 24.dp),",
+              "contentPadding = PaddingValues(start = if (isLandscape) 12.dp else 16.dp, end = if (isLandscape) 12.dp else 16.dp, top = if (isLandscape) 2.dp else 8.dp, bottom = 16.dp),",
+              1
+          )
+          s = s.replace(
+              "verticalArrangement = Arrangement.spacedBy(12.dp)",
+              "verticalArrangement = Arrangement.spacedBy(if (isLandscape) 6.dp else 12.dp)",
+              1
+          )
+          lib.write_text(s)
+          PY
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
