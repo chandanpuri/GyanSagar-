@@ -54,6 +54,8 @@ jobs:
           path: gyan-sagar-source.zip
       - name: Apply unified UI and PDF reader update
         run: unzip -oq GyanSagar-v1.2-ui-reader-patch.zip -d .
+      - name: Apply PDF rotation and pinch zoom fix
+        run: unzip -oq GyanSagar-v1.3-pdf-reader-fix.zip -d .
       - name: Build debug APK
         working-directory: GyanSagar
         run: gradle assembleDebug
