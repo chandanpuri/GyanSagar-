@@ -65,6 +65,72 @@ jobs:
           mkdir -p GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens
           cp GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/BookCoverImage.kt GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/BookCoverImage.kt 2>/dev/null || true
           python3 scripts/integrate-original-covers.py
+      - name: Polish home screen spacing and import action
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("GyanSagar/app/src/main/java/com/gyansagar/library/ui/screens/HomeScreen.kt")
+          s = p.read_text()
+          fab = '''        floatingActionButton = {
+                      ExtendedFloatingActionButton(
+                          onClick = onImportClick,
+                          icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                          text = { Text("Import Book") },
+                          containerColor = GoldAccent,
+                          contentColor = MaterialTheme.colorScheme.onSecondary
+                      )
+                  }
+          '''
+          if fab not in s:
+              raise SystemExit("Expected Import Book FAB block not found; refusing unsafe edit")
+          s = s.replace(fab, "", 1)
+          row = '''            item {
+                          SectionRow(
+                              title = "Recently Added",
+                              books = recentlyAdded,
+                              onBookClick = onBookClick,
+                              emptyText = "Tap 'Import Book' to add your first PDF or TXT book."
+                          )
+                      }
+
+                      item { Spacer(Modifier.height(72.dp)) }
+          '''
+          replacement = '''            item {
+                          SectionRow(
+                              title = "Recently Added",
+                              books = recentlyAdded,
+                              onBookClick = onBookClick,
+                              emptyText = "Tap 'Import Book' to add your first PDF or TXT book."
+                          )
+                      }
+
+                      item {
+                          Row(
+                              modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                              horizontalArrangement = Arrangement.End
+                          ) {
+                              ExtendedFloatingActionButton(
+                                  onClick = onImportClick,
+                                  icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                                  text = { Text("Import Book") },
+                                  containerColor = GoldAccent,
+                                  contentColor = MaterialTheme.colorScheme.onSecondary
+                              )
+                          }
+                      }
+
+                      item { Spacer(Modifier.height(16.dp)) }
+          '''
+          if row not in s:
+              raise SystemExit("Recently Added section insertion point not found; refusing unsafe edit")
+          s = s.replace(row, replacement, 1)
+          s = s.replace(
+              'LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {',
+              'LazyRow(\n                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),\n                horizontalArrangement = Arrangement.spacedBy(12.dp)\n            ) {',
+              1
+          )
+          p.write_text(s)
+          PY
       - name: Package final source for review
         run: zip -qr gyan-sagar-source.zip GyanSagar
       - uses: actions/upload-artifact@v4
